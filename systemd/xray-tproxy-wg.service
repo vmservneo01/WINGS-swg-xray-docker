@@ -1,0 +1,14 @@
+[Unit]
+Description=Xray TProxy for WireGuard client
+After=network-online.target wg-quick@wg0.service docker.service
+Wants=network-online.target
+Requires=wg-quick@wg0.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/xray-tproxy-wg
+ExecStop=/usr/local/sbin/xray-tproxy-wg-remove
+
+[Install]
+WantedBy=multi-user.target

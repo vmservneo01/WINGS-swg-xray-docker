@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -u
+
+IPT=/usr/sbin/iptables
+IP=/usr/sbin/ip
+
+while $IPT -t mangle -C PREROUTING -i wg0 -s 10.66.66.2/32 -j XRAY_WG 2>/dev/null; do
+    $IPT -t mangle -D PREROUTING -i wg0 -s 10.66.66.2/32 -j XRAY_WG
+done
+
+$IPT -t mangle -F XRAY_WG 2>/dev/null || true
+$IPT -t mangle -X XRAY_WG 2>/dev/null || true
+
+$IP rule del fwmark 1 table 100 priority 100 2>/dev/null || true
+$IP route del local 0.0.0.0/0 dev lo table 100 2>/dev/null || true

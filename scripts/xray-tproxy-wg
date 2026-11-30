@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+IPT=/usr/sbin/iptables
+IP=/usr/sbin/ip
+
+$IP route replace local 0.0.0.0/0 dev lo table 100
+
+if ! $IP rule show | grep -q 'fwmark 0x1 lookup 100'; then
+    $IP rule add fwmark 1 table 100 priority 100
+fi
+
+$IPT -t mangle -N XRAY_WG 2>/dev/null || true
+$IPT -t mangle -F XRAY_WG
+
+for net in \
+    0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 \
+    169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 \
+    224.0.0.0/4 240.0.0.0/4
+do
+    $IPT -t mangle -A XRAY_WG -d "$net" -j RETURN
+done
+
+$IPT -t mangle -A XRAY_WG -p tcp -j TPROXY --on-port 12345 --tproxy-mark 1
+$IPT -t mangle -A XRAY_WG -p udp -j TPROXY --on-port 12345 --tproxy-mark 1
+
+if ! $IPT -t mangle -C PREROUTING -i wg0 -s 10.66.66.2/32 -j XRAY_WG 2>/dev/null; then
+    $IPT -t mangle -I PREROUTING 1 -i wg0 -s 10.66.66.2/32 -j XRAY_WG
+fi
