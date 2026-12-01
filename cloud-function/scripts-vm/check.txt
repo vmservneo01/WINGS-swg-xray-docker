@@ -1,0 +1,22 @@
+Установка существующих скриптов и служб:
+sudo install -m 0755 tproxy-idle-shutdown.py /usr/local/sbin/tproxy-idle-shutdown.py
+
+sudo install -m 0644 tproxy-idle-shutdown.service /etc/systemd/system/tproxy-idle-shutdown.service
+
+sudo install -m 0644 tproxy-idle-shutdown.timer /etc/systemd/system/tproxy-idle-shutdown.timer
+
+Перезапуск демона:
+sudo systemctl daemon-reload
+
+sudo systemctl enable --now tproxy-idle-shutdown.timer
+
+
+Посмотреть состояние таймера:
+sudo systemctl status tproxy-idle-shutdown.timer
+
+Посмотреть, когда будет следующая проверка:
+sudo systemctl list-timers tproxy-idle-shutdown.timer
+
+Логи:
+sudo journalctl -u tproxy-idle-shutdown.service -n 50 --no-pager 
+sudo journalctl -u tproxy-idle-shutdown.service -f

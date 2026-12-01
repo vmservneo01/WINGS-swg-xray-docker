@@ -1,0 +1,15 @@
+[Unit]
+Description=TPROXY idle shutdown monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+
+Environment=TPROXY_CHAIN=XRAY_WG
+Environment=IDLE_SECONDS=600
+Environment=GRACE_SECONDS=300
+Environment=STATE_DIR=/var/lib/tproxy-idle-shutdown
+
+ExecStart=/usr/local/sbin/tproxy-idle-shutdown.py

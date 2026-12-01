@@ -1,0 +1,11 @@
+[Unit]
+Description=Run TPROXY idle shutdown monitor periodically
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=10s
+Unit=tproxy-idle-shutdown.service
+
+[Install]
+WantedBy=timers.target
